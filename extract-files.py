@@ -21,6 +21,8 @@ blob_fixups: blob_fixups_user_type = {
         .binary_regex_replace(b'\x9A\x0A\x00\x94', b'\x1F\x20\x03\xD5'),
     'vendor/lib64/camera/components/com.mi.node.watermark.so': blob_fixup()
         .add_needed('libpiex_shim.so'),
+    'vendor/lib64/libarcmulticamsat.so': blob_fixup()
+        .add_needed('libarcmulticamsat_shim.so'),
     'vendor/lib/libaudioroute_ext.so': blob_fixup()
         .replace_needed('libaudioroute.so', 'libaudioroute-v34.so'),
     'vendor/lib/libmmcamera_faceproc.so': blob_fixup()
@@ -56,6 +58,7 @@ namespace_imports = [
     'hardware/xiaomi',
     'vendor/qcom/opensource/display',
     'vendor/xiaomi/sm7250-common',
+    'device/xiaomi/vangogh/shim',
 ]
 
 module = ExtractUtilsModule(
