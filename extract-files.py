@@ -4,11 +4,6 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-import os
-import subprocess
-import tempfile
-from os import path
-
 from extract_utils.fixups_blob import (
     blob_fixup,
     blob_fixups_user_type,
@@ -20,63 +15,6 @@ from extract_utils.main import (
     ExtractUtils,
     ExtractUtilsModule,
 )
-from extract_utils.tools import (
-    patchelf_version_path_map,
-)
-from extract_utils.utils import (
-    run_cmd,
-)
-
-
-def _llvm_nm():
-    clang_root = path.abspath(path.join(
-        path.dirname(__file__), '..', '..', '..',
-        'prebuilts', 'clang', 'host', 'linux-x86'))
-    candidates = sorted(
-        path.join(clang_root, entry, 'bin', 'llvm-nm')
-        for entry in os.listdir(clang_root)
-        if entry.startswith('clang-r')
-    )
-    for candidate in reversed(candidates):
-        if path.isfile(candidate):
-            return candidate
-    raise RuntimeError('llvm-nm not found')
-
-
-def rename_libcxx_ndk_namespace(ctx, file, file_path, *args, **kwargs):
-    # __ndk1 mangles as 6__ndk1. The libc++ this tree ships uses __1.
-    # A zdl symbol is defined by another blob in this image and keeps
-    # the token that blob exports.
-    out = subprocess.check_output(
-        [_llvm_nm(), '-D', '--undefined-only', file_path],
-        text=True,
-    )
-    pairs = []
-    for line in out.splitlines():
-        parts = line.split()
-        if not parts:
-            continue
-        name = parts[-1].split('@')[0]
-        if '6__ndk1' not in name or 'zdl' in name:
-            continue
-        new = name.replace('6__ndk1', '3__1')
-        if new != name:
-            pairs.append((name, new))
-    if not pairs:
-        return
-
-    map_file = tempfile.NamedTemporaryFile('w', delete=False)
-    try:
-        for old, new in pairs:
-            map_file.write(f'{old} {new}\n')
-        map_file.close()
-        run_cmd([
-            patchelf_version_path_map['0_18'],
-            '--rename-dynamic-symbols', map_file.name,
-            file_path,
-        ])
-    finally:
-        os.unlink(map_file.name)
 
 blob_fixups: blob_fixups_user_type = {
     'vendor/lib64/vendor.qti.hardware.camera.postproc@1.0-service-impl.so': blob_fixup()
@@ -120,21 +58,8 @@ blob_fixups: blob_fixups_user_type = {
         'vendor/lib/libcamxifestriping.so',
     ): blob_fixup()
         .add_needed('libcompiler_rt.so'),
-    (
-        'vendor/lib64/libHalSuperSensorServer.so',
-        'vendor/lib64/libSNPE.so',
-        'vendor/lib64/libalAILDC.so',
-        'vendor/lib64/libarcsoft_beautyshot.so',
-        'vendor/lib64/libbeauty_face_interface.so',
-        'vendor/lib64/libfocus.so',
-        'vendor/lib64/libmiai_portraitsupernight.so',
-        'vendor/lib64/libmialgo_ie_capture.so',
-        'vendor/lib64/libmialgo_utils.so',
-        'vendor/lib64/libst_soft_isp_shared.so',
-        'vendor/lib64/libsymphony-cpu.so',
-        'vendor/lib64/libvideofilter_only.so',
-    ): blob_fixup()
-        .call(rename_libcxx_ndk_namespace, need_tmp_dir=False),
+    'vendor/lib64/libmiai_portraitsupernight.so': blob_fixup()
+        .add_needed('libc++_shared.so'),
 }  # fmt: skip
 
 namespace_imports = [
