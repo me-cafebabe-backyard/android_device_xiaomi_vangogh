@@ -1,0 +1,12 @@
+//
+// Copyright (C) 2026 The LineageOS Project
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_library_shared {
+    name: "libarcmulticamsat_shim",
+    srcs: ["ArcMulticamSatShim.cpp"],
+    vendor: true,
+    compile_multilib: "64",
+}

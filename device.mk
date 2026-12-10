@@ -19,7 +19,12 @@ TARGET_SCREEN_WIDTH := 1080
 # Camera
 PRODUCT_PACKAGES += \
     libMegviiFacepp-0.5.2 \
+    libarcmulticamsat_shim \
     libmegface
+
+# Soong namespaces
+PRODUCT_SOONG_NAMESPACES += \
+    $(LOCAL_PATH)
 
 # Fingerprint
 TARGET_HAS_UDFPS := true
