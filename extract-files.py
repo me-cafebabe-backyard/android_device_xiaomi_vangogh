@@ -50,6 +50,14 @@ blob_fixups: blob_fixups_user_type = {
         .clear_symbol_version('remote_handle_open')
         .clear_symbol_version('remote_register_buf')
         .clear_symbol_version('remote_register_buf_attr'),
+    (
+        'vendor/lib/camera/components/com.qti.stats.aec.so',
+        'vendor/lib/camera/components/com.qti.stats.afd.so',
+        'vendor/lib/camera/components/com.qti.stats.pdlib.so',
+        'vendor/lib/libcamxfdengine.so',
+        'vendor/lib/libcamxifestriping.so',
+    ): blob_fixup()
+        .add_needed('libcompiler_rt.so'),
 }  # fmt: skip
 
 namespace_imports = [
