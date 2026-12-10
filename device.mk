@@ -22,6 +22,9 @@ PRODUCT_PACKAGES += \
     libarcmulticamsat_shim \
     libmegface
 
+PRODUCT_SOONG_NAMESPACES += \
+    device/xiaomi/vangogh/shim
+
 # Fingerprint
 TARGET_HAS_UDFPS := true
 
