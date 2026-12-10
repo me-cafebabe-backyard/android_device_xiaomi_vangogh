@@ -58,7 +58,7 @@ namespace_imports = [
     'hardware/xiaomi',
     'vendor/qcom/opensource/display',
     'vendor/xiaomi/sm7250-common',
-    'device/xiaomi/vangogh/shim',
+    'device/xiaomi/vangogh',
 ]
 
 module = ExtractUtilsModule(
