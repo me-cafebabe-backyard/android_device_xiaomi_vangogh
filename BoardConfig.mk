@@ -12,6 +12,7 @@ DEVICE_PATH := device/xiaomi/vangogh
 BUILD_BROKEN_DUP_RULES := true
 
 # Assert
+TARGET_BOARD_INFO_FILE := $(DEVICE_PATH)/board-info.txt
 TARGET_OTA_ASSERT_DEVICE := vangogh,milito
 
 # Display
