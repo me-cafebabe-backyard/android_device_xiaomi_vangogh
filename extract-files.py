@@ -60,6 +60,11 @@ blob_fixups: blob_fixups_user_type = {
         .add_needed('libcompiler_rt.so'),
     'vendor/lib64/libmiai_portraitsupernight.so': blob_fixup()
         .add_needed('libc++_shared.so'),
+    (
+        'vendor/lib64/libsnpe_dsp_domains_system.so',
+        'vendor/lib64/libsnpe_dsp_domains_v2_system.so',
+    ): blob_fixup()
+        .replace_needed('libcdsprpc_system.so', 'libcdsprpc.so'),
 }  # fmt: skip
 
 namespace_imports = [
